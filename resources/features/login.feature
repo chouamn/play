@@ -9,3 +9,19 @@ Feature: ISR Login Screen Content Validation
     And the responder clicks the Login button
     # Passes when the CONFIRM page heading is visible
     Then the responder is navigated to the Confirm page
+
+  Scenario Outline: ISR Login Screen Text Validation - <TextName>
+    # "<TextName>" is the Excel row (Screen column); the expected text and bold stay in Excel
+    Given the responder is on the Census login page
+    Then the "<TextName>" text on the Login page is displayed correctly
+
+    Examples:
+      | TextName                          |
+      | LOGIN_Welcome_Text                |
+      | LOGIN_CensusId_Label_Text         |
+      | LOGIN_Login_Button_Text           |
+      | LOGIN_NoCensusId_Link_Text        |
+      | LOGIN_Session_Notice_Text         |
+      | LOGIN_FindCensusId_Link_Text      |
+      | LOGIN_Browser_Warning_Text        |
+      | LOGIN_Browser_Recommendation_Text |

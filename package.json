@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "test": "ts-node src/utilities/RunTests.ts",
+    "typecheck": "tsc --noEmit",
     "test:login": "ts-node src/utilities/RunTests.ts --tags @login",
     "test:confirm": "ts-node src/utilities/RunTests.ts --tags @confirm",
     "test:verify": "ts-node src/utilities/RunTests.ts --tags @verify",
