@@ -29,7 +29,8 @@ export class PageManager {
   constructor(page: Page) {
     this.common = new CommonPage(page);
     this.login = new LoginPage(page);
-    this.confirm = new ConfirmPage(page);
+    // ConfirmPage reuses the shared Help link and Help pop-up from CommonPage.
+    this.confirm = new ConfirmPage(page, this.common);
     this.verifyAddress = new VerifyAddressPage(page);
     this.respondent = new RespondentPage(page);
     this.popcount = new PopcountPage(page);

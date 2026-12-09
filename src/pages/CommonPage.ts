@@ -13,21 +13,40 @@ export class CommonPage {
   readonly helpLink: Locator;
   readonly whoShouldIIncludeLink: Locator;
   readonly helpModal: Locator;
+  readonly helpTitle: Locator;
   readonly helpBody: Locator;
   readonly helpCloseButton: Locator;
+  readonly spanishLanguageLink: Locator;
+  readonly englishLanguageLink: Locator;
 
   // Finds the shared elements, using the browser page we are given.
-  // helpModal is set first, because helpBody and helpCloseButton are found inside it.
+  // helpModal is set first, because helpTitle, helpBody and helpCloseButton are found inside it.
+  // The Help, Close and language locators use no screen text, so they work in English and Spanish.
+  // Locators marked "TO VERIFY on UAT" are best guesses: check them in the browser (F12).
   constructor(private page: Page) {
     this.yesRadio = page.getByRole('radio', { name: 'Yes' });
     this.noRadio = page.getByRole('radio', { name: 'No', exact: true });
     this.nextButton = page.getByRole('button', { name: 'Next' });
+    // TO VERIFY on UAT: English-text locator; replace with a language-independent one once the HTML is confirmed.
     this.helpLink = page.getByRole('link', { name: 'Help' });
     this.whoShouldIIncludeLink = page.getByRole('link', { name: 'Who should I include?', exact: true });
     this.helpModal = page.getByRole('dialog');
+    // The title at the top of the Help pop-up (Help / Ayuda). TO VERIFY on UAT: assumes Bootstrap "modal-title".
+    this.helpTitle = this.helpModal.locator('.modal-title');
     this.helpBody = this.helpModal.locator('div.modal-body');
     // Found by its visible text, because the X icon is also named "Close".
+    // TO VERIFY on UAT: English-text locator; replace with a language-independent one once the HTML is confirmed.
     this.helpCloseButton = this.helpModal.getByText('Close', { exact: true });
+    // The header link that switches the site to Spanish. TO VERIFY on UAT: assumes lang/hreflang="es".
+    this.spanishLanguageLink = page.locator('header').locator('a[lang="es"], a[hreflang="es"]');
+    // The header link back to English; it is shown once the site is in Spanish. TO VERIFY on UAT: assumes lang/hreflang="en".
+    this.englishLanguageLink = page.locator('header').locator('a[lang="en"], a[hreflang="en"]');
+  }
+
+  // Clicks the header link to Spanish, then waits until the header shows the link back to English.
+  async switchToSpanish(): Promise<void> {
+    await this.spanishLanguageLink.click();
+    await expect(this.englishLanguageLink, 'The site did not switch to Spanish: the header link to English is not visible').toBeVisible();
   }
 
   // Selects the Yes answer.

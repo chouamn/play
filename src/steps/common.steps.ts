@@ -22,6 +22,11 @@ When('the responder selects the {string} option', async function (this: CustomWo
   await expect(this.pages.common.radioOption(optionName)).toBeChecked();
 });
 
+// Switches the site to Spanish with the header link, and waits until it is in Spanish.
+When('the responder switches the language to Spanish', async function (this: CustomWorld) {
+  await this.pages.common.switchToSpanish();
+});
+
 // Clicks the Next button to go to the next screen.
 When('the responder clicks the Next button', async function (this: CustomWorld) {
   await this.pages.common.clickNext();
