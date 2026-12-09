@@ -21,7 +21,9 @@ export class ConfirmPage {
 
   // Finds the elements of the CONFIRM screen, using the browser page we are given.
   // The Help link, the Next button and the Help pop-up are the same on every screen, so they come from CommonPage.
-  constructor(page: Page, common: CommonPage) {
+  // ConfirmPage makes its own CommonPage on the same browser page, so it finds the same elements.
+  constructor(page: Page) {
+    const common = new CommonPage(page);
     // The screen heading. TO VERIFY on UAT: found by its English text "CONFIRM".
     this.confirmHeading = page.getByRole('heading', { name: 'CONFIRM', exact: true });
     // The bold question above the address. TO VERIFY on UAT: assumes the question is the <legend> of the radio group.
