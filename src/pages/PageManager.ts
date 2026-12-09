@@ -14,7 +14,11 @@ import { HomePage } from './HomePage';
 // To add a new page:
 //   1. Import it at the top of this file.
 //   2. Add a readonly field for it (e.g. readonly nextScreen: NextScreenPage;).
-//   3. Add one line in the constructor (e.g. this.nextScreen = new NextScreenPage(page);).
+//   3. Add one line in the constructor:
+//        this.nextScreen = new NextScreenPage(page);
+//      If the page uses shared elements (Help, Next, Yes/No) in its text checks, pass CommonPage too,
+//      and put the line AFTER this.common is created:
+//        this.nextScreen = new NextScreenPage(page, this.common);
 export class PageManager {
   readonly common: CommonPage;
   readonly login: LoginPage;
@@ -29,7 +33,8 @@ export class PageManager {
   constructor(page: Page) {
     this.common = new CommonPage(page);
     this.login = new LoginPage(page);
-    // ConfirmPage reuses the shared Help link and Help pop-up from CommonPage.
+    // ConfirmPage uses the shared Help link, Help pop-up and Next button from CommonPage,
+    // so CommonPage must be created first (the line above).
     this.confirm = new ConfirmPage(page, this.common);
     this.verifyAddress = new VerifyAddressPage(page);
     this.respondent = new RespondentPage(page);
