@@ -21,9 +21,10 @@ export class CommonPage {
 
   // Finds the shared elements, using the browser page we are given.
   // helpModal is set first, because helpTitle, helpBody and helpCloseButton are found inside it.
-  // The Help, Close and language locators use no screen text, so they work in English and Spanish.
+  // The language locators use no screen text. The Help link, Close button, Yes, No and
+  // Next still use English text (TO VERIFY on UAT) until their HTML is confirmed.
   // Locators marked "TO VERIFY on UAT" are best guesses: check them in the browser (F12).
-  constructor(private page: Page) {
+  constructor(private readonly page: Page) {
     this.yesRadio = page.getByRole('radio', { name: 'Yes' });
     this.noRadio = page.getByRole('radio', { name: 'No', exact: true });
     this.nextButton = page.getByRole('button', { name: 'Next' });
