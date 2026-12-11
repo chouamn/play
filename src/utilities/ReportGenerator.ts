@@ -118,7 +118,14 @@ export class ReportGenerator {
     }
     // An empty or broken run can leave an empty file: show it as "no test results" instead of crashing.
     const content = fs.readFileSync(JSON_REPORT, 'utf8').trim();
-    const parsed: unknown = content ? JSON.parse(content) : [];
+    // A run that was stopped half-way can leave a cut-off file: say so clearly instead of a parser error.
+    let parsed: unknown;
+    try {
+      parsed = content ? JSON.parse(content) : [];
+    } catch {
+      console.log(`${JSON_REPORT} is not valid JSON – was the run interrupted? Run the tests again.`);
+      return;
+    }
     const features: CucumberFeature[] = Array.isArray(parsed) ? parsed : [];
 
     const run: RunInfo = {
@@ -135,8 +142,13 @@ export class ReportGenerator {
     fs.writeFileSync(HTML_REPORT, html);
     console.log(`HTML report: ${HTML_REPORT}`);
 
-    await this.buildPdf();
-    console.log(`PDF report:  ${PDF_REPORT}`);
+    // The HTML is already written: a PDF problem (e.g. the browser cannot start) must not lose it.
+    try {
+      await this.buildPdf();
+      console.log(`PDF report:  ${PDF_REPORT}`);
+    } catch (error) {
+      console.log(`PDF report could not be built (${(error as Error).message}). The HTML report is complete.`);
+    }
   }
 
   // Turns Cucumber's JSON into one simple object per scenario.
@@ -355,7 +367,7 @@ export class ReportGenerator {
       ['MODE', headless, ''],
       ['TAGS', this.escape(tagsRun), ''],
       ['RUN SELECTION', this.escape(run.details?.selection ?? 'NOT RECORDED (REPORT REBUILT BY HAND)'), ''],
-      ['DURATION', `${durationSec} s`, ''],
+      ['DURATION (SUM OF SCENARIOS)', `${durationSec} s`, ''],
       run.details
         ? ['TEST RUN DATE', `${this.formatDate(run.details.startedAt)} (start)`, '']
         : ['TEST RUN DATE', 'Unavailable', 'warn'],
@@ -489,7 +501,7 @@ SOURCE JSON MODIFIED with the file on disk.</p>
       .map(h => `<div class="hookerr"><div class="cap">${this.escape(h.hook.toUpperCase())} HOOK FAILED</div>${this.errorBlock(h.message)}</div>`)
       .join('');
     const shots = s.screenshots
-      .map(src => `<div class="shot"><div class="cap">SCREENSHOT AT FAILURE</div><img src="${src}"></div>`)
+      .map(src => `<div class="shot"><div class="cap">SCREENSHOT AT FAILURE</div><img src="${this.escape(src)}" alt="Screenshot at failure"></div>`)
       .join('');
     const failure = s.failureType !== 'none'
       ? `<div class="feat">Failure type: <b>${FAILURE_LABEL[s.failureType]}</b> (classified from the error text; UNKNOWN when it is not clear)</div>`
@@ -515,6 +527,7 @@ SOURCE JSON MODIFIED with the file on disk.</p>
     return `<div class="trace ${trace.state}"><div class="cap">${title}</div>` +
       `<div>File: <code>${this.escape(trace.file)}</code> · Path: <code>${this.escape(trace.path)}</code></div>` +
       `<div>Open with: <code>npx playwright show-trace ${this.escape(trace.path)}</code></div>` +
+      '<div class="dim">Trace files contain UAT test data (Census IDs, addresses). Open them locally; never attach or share them.</div>' +
       `<div class="dim">${this.escape(trace.note)}</div></div>`;
   }
 
