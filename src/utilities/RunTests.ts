@@ -19,7 +19,7 @@ async function main(): Promise<void> {
   // The tag expression, from "--tags @verify" or from "--tags=@verify"
   const tagIndex = cucumberArgs.indexOf('--tags');
   const tagsEquals = cucumberArgs.find(arg => arg.startsWith('--tags='));
-  const tagsRun = tagIndex >= 0 ? cucumberArgs[tagIndex + 1]
+  const tagsRun = tagIndex >= 0 ? cucumberArgs[tagIndex + 1] ?? 'all'
     : tagsEquals ? tagsEquals.slice('--tags='.length)
       : 'all';
 
