@@ -1,7 +1,7 @@
 module.exports = {
   default: {
-    // Where the feature files are
-    paths: ['resources/features/**/*.feature'],
+    // Run only the feature files named on the command line; with none named, run them all.
+    paths: process.argv.some(arg => arg.includes('.feature')) ? [] : ['resources/features/**/*.feature'],
     // Lets Cucumber read TypeScript files
     requireModule: ['ts-node/register'],
     // The World, the hooks and all step files
