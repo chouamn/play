@@ -1,5 +1,6 @@
 import { expect, Locator, Page } from '@playwright/test';
 import { ExcelReader } from '../utilities/ExcelReader';
+import { ConfigReader } from '../utilities/ConfigReader';
 
 // Page object for the elements that are the SAME on every question screen
 // (CONFIRM, VERIFY ADDRESS, ...): Yes, Next, the Help link and the Help pop-up.
@@ -126,6 +127,40 @@ export class CommonPage {
         `  Bold on screen, but NOT bold in Excel: ${this.showList(extraBold)}`
       );
     }
+  }
+
+  // Same checks as validateText, but first replaces each {KEY} in the Excel text
+  // with that key's value from .env.uat, e.g. {PARTIALADDRESS_VALID_1}.
+  // Texts without {KEY} are checked exactly like validateText.
+  async validateTextWithFills(locator: Locator, screen: string, language: string): Promise<void> {
+    const expectedText = await ExcelReader.readText(screen, language);
+    const text = this.fillFromEnv(expectedText.text);
+    const boldInExcel = expectedText.boldParts.map(part => this.removeExtraSpaces(this.fillFromEnv(part)));
+
+    // Check 1: text and spacing (exact match)
+    await expect(locator).toBeVisible();
+    const actualText = await this.readTextWithBullets(locator);
+    if (actualText !== text) {
+      throw new Error(this.describeTextDifference(actualText, text, screen));
+    }
+
+    // Check 2: bold, in both directions
+    const boldOnScreen = await this.readBoldParts(locator);
+    const missingBold = boldInExcel.filter(part => !boldOnScreen.includes(part));
+    const extraBold = boldOnScreen.filter(part => !boldInExcel.includes(part));
+    if (missingBold.length > 0 || extraBold.length > 0) {
+      throw new Error(
+        `Bold text on screen is different from Excel row "${screen}"\n` +
+        `  Bold in Excel, but NOT bold on screen: ${this.showList(missingBold)}\n` +
+        `  Bold on screen, but NOT bold in Excel: ${this.showList(extraBold)}`
+      );
+    }
+  }
+
+  // Replaces each {KEY} with its value from .env.uat.
+  // A missing key stops the test with the key's name (ConfigReader), never a value.
+  private fillFromEnv(text: string): string {
+    return text.replace(/\{([A-Z0-9_]+)\}/g, (_match, key) => ConfigReader.get(key));
   }
 
   // Reads the text on screen like innerText, but puts "• " in front of every bullet point.
