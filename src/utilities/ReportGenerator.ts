@@ -16,8 +16,8 @@ import { ConfigReader } from './ConfigReader';
  */
 
 export const JSON_REPORT = 'reports/cucumber-report.json';
-const HTML_REPORT = 'reports/ISR_Test_Report.html';
-const PDF_REPORT = 'reports/ISR_Test_Report.pdf';
+export const HTML_REPORT = 'reports/ISR_Test_Report.html';
+export const PDF_REPORT = 'reports/ISR_Test_Report.pdf';
 const LOGO_FILE = 'resources/assets/census-logo.svg';
 const TRACE_DIR = 'reports/traces';
 const REPORT_TITLE = 'ISR 2027 · UI Test Report';
