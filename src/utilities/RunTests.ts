@@ -25,11 +25,15 @@ async function main(): Promise<void> {
   // 2. Run the tests. Values with spaces get their quotes back
   //    (e.g. "@regression and not @popcount"), because shell: true joins everything into one line.
   const quotedArgs = cucumberArgs.map(arg => (arg.includes(' ') ? `"${arg}"` : arg));
+  // The time just before the tests start, so the report's TEST RUN DATE shows when the tests ran
+  const startedAt = new Date();
   const result = spawnSync('npx', ['cucumber-js', ...quotedArgs], { stdio: 'inherit', shell: true });
 
   // 3. Build the reports, whatever the result
   try {
-    await ReportGenerator.generate(tagsRun);
+    // RUN SELECTION in the report: the real arguments (feature files, :line, --tags), or 'all' when none were given
+    const selection = quotedArgs.length ? quotedArgs.join(' ') : 'all';
+    await ReportGenerator.generate(tagsRun, { startedAt, selection });
   } catch (error) {
     console.error('The report could not be built:', (error as Error).message);
   }
