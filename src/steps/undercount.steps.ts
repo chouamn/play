@@ -19,3 +19,10 @@ Then('the respondent name is listed on the Undercount page', async function (thi
   const fullName = `${this.respondentName.firstName} ${this.respondentName.middleName} ${this.respondentName.lastName}`;
   await expect(this.pages.undercount.listedName(fullName)).toBeVisible();
 });
+
+// Compares one UNDERCOUNT text with Excel (English): text, spacing and bold.
+// A {KEY} in the Excel text (e.g. {PARTIALADDRESS_VALID_1}) is filled from .env.uat.
+// Example: Then the "UNDERCOUNT_Question_Text" text on the Undercount page is displayed correctly
+Then('the {string} text on the Undercount page is displayed correctly', async function (this: CustomWorld, excelRow: string) {
+  await this.pages.common.validateTextWithFills(this.pages.undercount.textElement(excelRow), excelRow, 'EN');
+});
