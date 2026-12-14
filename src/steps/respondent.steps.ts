@@ -47,3 +47,9 @@ When('the responder enters a generated email address', async function (this: Cus
   await this.pages.respondent.enterEmail(email);
   await expect(this.pages.respondent.emailInput).toHaveValue(email);
 });
+
+// Compares one RESPONDENT text with Excel (English): text, spacing and bold.
+// Example: Then the "RESPONDENT_Question_Text" text on the Respondent page is displayed correctly
+Then('the {string} text on the Respondent page is displayed correctly', async function (this: CustomWorld, excelRow: string) {
+  await this.pages.common.validateText(this.pages.respondent.textElement(excelRow), excelRow, 'EN');
+});
