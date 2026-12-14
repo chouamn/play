@@ -11,6 +11,7 @@ export class CommonPage {
   readonly yesRadio: Locator;
   readonly noRadio: Locator;
   readonly nextButton: Locator;
+  readonly previousButton: Locator;
   readonly helpLink: Locator;
   readonly whoShouldIIncludeLink: Locator;
   readonly helpModal: Locator;
@@ -29,6 +30,12 @@ export class CommonPage {
     this.yesRadio = page.getByRole('radio', { name: 'Yes' });
     this.noRadio = page.getByRole('radio', { name: 'No', exact: true });
     this.nextButton = page.getByRole('button', { name: 'Next' });
+    // The Previous button (shown from UNDERCOUNT on). TO VERIFY on UAT: found without
+    // its English text where possible.
+    // Assumes a <button> whose name or id contains "prev". Fallback if it has neither: the
+    // button just before Next, e.g. page.locator('form button').first() when Previous and Next
+    // are the only buttons in the form.
+    this.previousButton = page.locator('button[name*="prev" i], button[id*="prev" i]');
     // TO VERIFY on UAT: English-text locator; replace with a language-independent one once the HTML is confirmed.
     this.helpLink = page.getByRole('link', { name: 'Help' });
     this.whoShouldIIncludeLink = page.getByRole('link', { name: 'Who should I include?', exact: true });
