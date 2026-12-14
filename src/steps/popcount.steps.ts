@@ -15,3 +15,10 @@ When('the responder enters {string} as the number of people', async function (th
   await this.pages.popcount.enterNumberOfPeople(numberOfPeople);
   await expect(this.pages.popcount.numberOfPeopleInput).toHaveValue(numberOfPeople);
 });
+
+// Compares one POPCOUNT text with Excel (English): text, spacing and bold.
+// A {KEY} in the Excel text (e.g. {PARTIALADDRESS_VALID_1}) is filled from .env.uat.
+// Example: Then the "POPCOUNT_Question_Text" text on the Popcount page is displayed correctly
+Then('the {string} text on the Popcount page is displayed correctly', async function (this: CustomWorld, excelRow: string) {
+  await this.pages.common.validateTextWithFills(this.pages.popcount.textElement(excelRow), excelRow, 'EN');
+});
