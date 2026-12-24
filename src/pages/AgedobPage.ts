@@ -100,6 +100,18 @@ export class AgedobPage {
     ).toBeVisible();
   }
 
+  // Selects January 1, 1990 as the date of birth, to go past this screen.
+  // Month and day are selected by position (0 is "-Select-", so 1 is January and day 1), because
+  // the month names change with the language. The year is selected by its number, which is the
+  // same in every language; its position would change as years are added to the list.
+  // TO VERIFY on UAT: assumes "-Select-" is the first option of each list, and that the Year
+  // option has 1990 as its value or its text.
+  async selectDateOfBirth(): Promise<void> {
+    await this.monthSelect.selectOption({ index: 1 });
+    await this.daySelect.selectOption({ index: 1 });
+    await this.yearSelect.selectOption('1990');
+  }
+
   // Gives the element for one Excel row name, e.g. textElement('AGEDOB_Question_Text').
   // An unknown name stops the test and lists the names that are allowed.
   textElement(excelRow: string): Locator {

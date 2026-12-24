@@ -1,9 +1,15 @@
-import { Then } from '@cucumber/cucumber';
+import { When, Then } from '@cucumber/cucumber';
 import { CustomWorld } from '../utilities/CustomWorld';
 
 // Checks that the AGEDOB screen is displayed (its Month dropdown is visible).
 Then('the responder is navigated to the Agedob page', async function (this: CustomWorld) {
   await this.pages.agedob.waitUntilLoaded();
+});
+
+// Selects a fixed date of birth (month 1, day 1, year 1990), to go past AGEDOB.
+// The options are selected by position or number, never by English text, so it works in every language.
+When('the responder selects a date of birth', async function (this: CustomWorld) {
+  await this.pages.agedob.selectDateOfBirth();
 });
 
 // Compares one AGEDOB text with Excel (English): text, spacing and bold.
