@@ -164,6 +164,21 @@ export class CommonPage {
     }
   }
 
+  // Checks the text of the option SELECTED in a dropdown against Excel.
+  // Options in a closed dropdown are never "visible" to Playwright, so validateText
+  // cannot read them. The dropdown itself must be visible. No bold check
+  // (browsers do not show dropdown options in bold).
+  async validateSelectedOption(selectLocator: Locator, screen: string, language: string): Promise<void> {
+    const expectedText = await ExcelReader.readText(screen, language);
+
+    await expect(selectLocator).toBeVisible();
+    const actualText = await selectLocator.evaluate(s => (s as HTMLSelectElement).selectedOptions[0]?.text ?? '');
+
+    if (actualText !== expectedText.text) {
+      throw new Error(this.describeTextDifference(actualText, expectedText.text, screen));
+    }
+  }
+
   // Replaces each {KEY} with its value from .env.uat.
   // A missing key stops the test with the key's name (ConfigReader), never a value.
   private fillFromEnv(text: string): string {

@@ -1,6 +1,5 @@
 import { expect, Locator, Page } from '@playwright/test';
 import { CommonPage } from './CommonPage';
-import { ExcelReader } from '../utilities/ExcelReader';
 
 // Page object for the AGEDOB screen (age and date of birth of one person), shown after SEX.
 // It holds the texts that tests compare with Excel (English).
@@ -24,9 +23,6 @@ export class AgedobPage {
   readonly monthLabel: Locator;
   readonly dayLabel: Locator;
   readonly yearLabel: Locator;
-  readonly monthSelected: Locator;
-  readonly daySelected: Locator;
-  readonly yearSelected: Locator;
   readonly ageInstruction: Locator;
   readonly ageInput: Locator;
   readonly ageLabel: Locator;
@@ -37,8 +33,9 @@ export class AgedobPage {
   // The shared Previous and Next buttons come from CommonPage and are not declared again here.
   private readonly textElements: Record<string, Locator>;
 
-  // Links the 3 "-Select-" rows to their dropdown (see validateSelectedOption).
-  private readonly dropdowns: Record<string, Locator>;
+  // Links the 3 "-Select-" rows to their dropdown (the whole <select>).
+  // Used by the step: Then the "AGEDOB_Month_Select_Text" dropdown on the Agedob page shows the correct text
+  private readonly selectElements: Record<string, Locator>;
 
   // Finds the elements of the AGEDOB screen, using the browser page we are given.
   // AgedobPage makes its own CommonPage on the same browser page, so it finds the same elements.
@@ -51,7 +48,7 @@ export class AgedobPage {
     this.doNotKnowLink = this.questionText.locator('xpath=following::*[self::a or self::button][1]');
 
     // The 3 dropdowns. TO VERIFY on UAT: assumes real <select> elements, in the order Month, Day,
-    // Year, with no other <select> before them.
+    // Year, with no other <select> before them, and "-Select-" as a real <option> selected at first.
     this.monthSelect = page.locator('select').nth(0);
     this.daySelect = page.locator('select').nth(1);
     this.yearSelect = page.locator('select').nth(2);
@@ -60,12 +57,6 @@ export class AgedobPage {
     this.monthLabel = page.locator('xpath=//label[@for=(//select)[1]/@id]');
     this.dayLabel = page.locator('xpath=//label[@for=(//select)[2]/@id]');
     this.yearLabel = page.locator('xpath=//label[@for=(//select)[3]/@id]');
-    // The option selected in each dropdown, not the whole list.
-    // TO VERIFY on UAT (all three): assumes "-Select-" is a real <option>, selected at first.
-    this.monthSelected = this.monthSelect.locator('option:checked');
-    this.daySelected = this.daySelect.locator('option:checked');
-    this.yearSelected = this.yearSelect.locator('option:checked');
-
     // The whole line "Verify or enter...", as one element.
     // TO VERIFY on UAT: assumes one <p> that has both a bold and an italic part inside.
     this.ageInstruction = page
@@ -86,9 +77,6 @@ export class AgedobPage {
       AGEDOB_Month_Label_Text: this.monthLabel,
       AGEDOB_Day_Label_Text: this.dayLabel,
       AGEDOB_Year_Label_Text: this.yearLabel,
-      AGEDOB_Month_Select_Text: this.monthSelected,
-      AGEDOB_Day_Select_Text: this.daySelected,
-      AGEDOB_Year_Select_Text: this.yearSelected,
       AGEDOB_Age_Instruction_Text: this.ageInstruction,
       AGEDOB_Age_Label_Text: this.ageLabel,
       AGEDOB_Years_Suffix_Text: this.yearsSuffix,
@@ -96,7 +84,7 @@ export class AgedobPage {
       AGEDOB_Next_Button_Text: common.nextButton,
     };
 
-    this.dropdowns = {
+    this.selectElements = {
       AGEDOB_Month_Select_Text: this.monthSelect,
       AGEDOB_Day_Select_Text: this.daySelect,
       AGEDOB_Year_Select_Text: this.yearSelect,
@@ -124,25 +112,15 @@ export class AgedobPage {
     return element;
   }
 
-  // True for the 3 rows that hold the selected option of a dropdown.
-  isSelectedOption(excelRow: string): boolean {
-    return excelRow in this.dropdowns;
-  }
-
-  // Compares the option selected in a dropdown with Excel: text and bold.
-  // The shared validateText cannot do this: the browser never reports an <option> of a closed
-  // dropdown as visible. So this checks that the DROPDOWN is visible, then reads its option.
-  async validateSelectedOption(excelRow: string, language: string): Promise<void> {
-    const expectedText = await ExcelReader.readText(excelRow, language);
-    const dropdown = this.dropdowns[excelRow];
-    await expect(dropdown, `The dropdown for "${excelRow}" is not visible`).toBeVisible();
-
-    // option.text is the text as displayed (no spaces from the HTML around it)
-    const actualText = await this.textElement(excelRow).evaluate(option => (option as HTMLOptionElement).text);
-    expect(actualText, `Selected option on screen is different from Excel row "${excelRow}"`).toBe(expectedText.text);
-
-    // 400 is normal, 600 or more is bold. The closed dropdown shows the option in its own font.
-    const fontWeight = await dropdown.evaluate(element => Number(window.getComputedStyle(element).fontWeight));
-    expect(fontWeight >= 600, `Bold on screen is different from Excel row "${excelRow}"`).toBe(expectedText.boldParts.length > 0);
+  // Gives the dropdown for one Excel row name, e.g. selectElement('AGEDOB_Month_Select_Text').
+  // An unknown name stops the test and lists the names that are allowed.
+  selectElement(excelRow: string): Locator {
+    const element = this.selectElements[excelRow];
+    if (!element) {
+      throw new Error(
+        `"${excelRow}" is not an Agedob page dropdown. Allowed names: ${Object.keys(this.selectElements).join(', ')}`
+      );
+    }
+    return element;
   }
 }
