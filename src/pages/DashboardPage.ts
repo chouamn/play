@@ -81,6 +81,11 @@ export class DashboardPage {
     ).toBeVisible();
   }
 
+  // Clicks the Start button of the first person, which opens that person's questions.
+  async clickStart(): Promise<void> {
+    await this.startButton.click();
+  }
+
   // Gives the element for one Excel row name, e.g. textElement('DASHBOARD_Start_Button_Text').
   // An unknown name stops the test and lists the names that are allowed.
   textElement(excelRow: string): Locator {

@@ -8,6 +8,7 @@ import { PopcountPage } from './PopcountPage';
 import { UndercountPage } from './UndercountPage';
 import { HomePage } from './HomePage';
 import { DashboardPage } from './DashboardPage';
+import { SexPage } from './SexPage';
 
 // Creates every page object once, so step files reach all pages from one place:
 // this.pages.common, this.pages.login, this.pages.confirm, this.pages.verifyAddress, and so on.
@@ -28,6 +29,7 @@ export class PageManager {
   readonly undercount: UndercountPage;
   readonly home: HomePage;
   readonly dashboard: DashboardPage;
+  readonly sex: SexPage;
 
   // Creates each page object, all sharing the same browser page.
   constructor(page: Page) {
@@ -41,5 +43,6 @@ export class PageManager {
     this.undercount = new UndercountPage(page);
     this.home = new HomePage(page);
     this.dashboard = new DashboardPage(page);
+    this.sex = new SexPage(page);
   }
 }
