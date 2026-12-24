@@ -1,9 +1,14 @@
-import { Then } from '@cucumber/cucumber';
+import { When, Then } from '@cucumber/cucumber';
 import { CustomWorld } from '../utilities/CustomWorld';
 
 // Checks that the dashboard is displayed (the first person's Start button is visible).
 Then('the responder is navigated to the Dashboard page', async function (this: CustomWorld) {
   await this.pages.dashboard.waitUntilLoaded();
+});
+
+// Clicks Start for the first person on the dashboard, which opens that person's questions.
+When('the responder clicks the Start button for the first person', async function (this: CustomWorld) {
+  await this.pages.dashboard.clickStart();
 });
 
 // Compares one dashboard text with Excel (English): text, spacing and bold.
